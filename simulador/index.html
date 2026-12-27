@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simulador de catástrofes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div class="app-layout">
+        <div ref="mapContainer" class="map-container" :style="shakeStyle"></div>
+
+        <button
+          v-if="!sidebarOpen"
+          type="button"
+          class="sidebar-toggle-fab"
+          @click="sidebarOpen = true"
+        >
+          <span>☰</span>
+          <span>Controles</span>
+        </button>
+
+        <aside class="sidebar" :class="{ collapsed: !sidebarOpen }">
+          <div class="sidebar-header">
+            <div class="brand">
+              <div class="brand-left">
+                <div class="brand-icon">🌍</div>
+                <div>
+                  <h1 style="margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.01em">
+                    {{ t.appTitle }}
+                  </h1>
+                  <p style="margin: 0; font-size: 11.5px; color: var(--text-muted)">
+                    {{ t.appSubtitle }}
+                  </p>
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px">
+                <button
+                  type="button"
+                  class="collapse-btn mono"
+                  title="Español / English"
+                  @click="toggleLang"
+                >
+                  {{ lang === 'es' ? 'EN' : 'ES' }}
+                </button>
+                <button
+                  type="button"
+                  class="collapse-btn"
+                  title="Ocultar / Hide"
+                  @click="sidebarOpen = false"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <form class="search-form" @submit.prevent="handleSearchSubmit">
+              <input
+                v-model="query"
+                type="text"
+                class="search-input"
+                :placeholder="t.searchPlaceholder"
+              />
+              <button type="submit" class="search-btn" :disabled="searching" title="Buscar">
+                🔍
+              </button>
+            </form>
+
+            <p v-if="searchError" style="margin: 6px 0 0; font-size: 11.5px; color: #f87171">
+              {{ searchError }}
+            </p>
+
+            <div v-if="searchResults.length > 0" class="search-results">
+              <button
+                v-for="(c, idx) in searchResults"
+                :key="`${c.lat}-${c.lng}-${idx}`"
+                type="button"
+                class="search-result-btn"
+                @click="pickSearchResult(c)"
+              >
+                <span>📍</span>
+                <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">
+                  {{ c.displayName }}
+                </span>
+              </button>
+            </div>
+
+            <div class="presets">
+              <button
+                v-for="city in PRESET_CITIES"
+                :key="city.name"
+                type="button"
+                class="preset-btn"
+                :class="{ active: city.name === selectedCity.name }"
+                @click="selectCity(city)"
+              >
+                {{ city.name }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Tabs -->
+          <div class="tabs">
+            <button
+              type="button"
+              class="tab-btn"
+              :class="{ active: tab === 'simulate' }"
+              @click="tab = 'simulate'"
+            >
+              {{ t.tabSimulate }}
+            </button>
+            <button
+              type="button"
+              class="tab-btn"
+              :class="{ active: tab === 'historical' }"
+              @click="tab = 'historical'"
+            >
+              {{ t.tabHistorical }} ({{ historicalDisasters.length }})
+            </button>
+            <button
+              type="button"
+              class="tab-btn"
+              :class="{ active: tab === 'usgs' }"
+              @click="tab = 'usgs'"
+            >
+              {{ t.tabLive }}
+            </button>
+          </div>
+
+          <!-- Contenido -->
+          <div class="sidebar-body">
+            <!-- TAB SIMULADOR -->
+            <div v-if="tab === 'simulate'" style="display: flex; flex-direction: column; gap: 14px">
+              <div>
+                <label style="font-size: 11.5px; color: var(--text-muted); display: block; margin-bottom: 8px">
+                  {{ t.disasterType }}
+                </label>
+                <div class="disaster-grid">
+                  <button
+                    v-for="(m, type) in DISASTER_META"
+                    :key="type"
+                    type="button"
+                    class="disaster-btn"
+                    :class="{ active: simulation.type === type }"
+                    :style="simulation.type === type ? { borderColor: m.color, background: m.color + '22' } : {}"
+                    @click="setDisasterType(type)"
+                  >
+                    <span>{{ m.icon }}</span>
+                    <span>{{ t.disasters[type].label }}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="card" style="display: flex; flex-direction: column; gap: 12px">
+                <div v-if="simulation.type === 'nuclear'" style="display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 10px">
+                  <div>
+                    <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 5px">
+                      {{ t.selectMissile }}
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px">
+                      <button
+                        v-for="m in NUCLEAR_MISSILES"
+                        :key="m.id"
+                        type="button"
+                        class="speed-pill"
+                        style="text-align: left; padding: 6px 8px"
+                        :class="{ active: selectedMissileId === m.id }"
+                        :title="m.desc"
+                        @click="selectMissile(m)"
+                      >
+                        <div style="font-size: 11px; font-weight: 700">{{ m.name }}</div>
+                        <div class="mono" style="font-size: 10px; opacity: 0.8">{{ m.yieldMt }} Mt</div>
+                      </button>
+                    </div>
+                  </div>
+                  <div>
+                    <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px">
+                      <span style="color: var(--text-muted)">{{ t.radiationDir }}</span>
+                      <span class="mono" style="color: #bef264">{{ windBearing }}°</span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px">
+                      <button
+                        v-for="dir in [{l:'N',d:0},{l:'NE',d:45},{l:'E',d:90},{l:'SE',d:135},{l:'S',d:180},{l:'SO',d:225},{l:'O',d:270},{l:'NO',d:315}]"
+                        :key="dir.l"
+                        type="button"
+                        class="speed-pill"
+                        style="padding: 4px 2px; font-size: 10px; text-align: center"
+                        :class="{ active: windBearing === dir.d }"
+                        @click="windBearing = dir.d"
+                      >
+                        {{ dir.l }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px">
+                    <span style="color: var(--text-muted)">{{ t.severity }} ({{ currentMeta.unitLabel }})</span>
+                    <span class="mono" style="font-weight: 600" :style="{ color: currentMeta.accent }">
+                      {{ Number(simulation.severity).toFixed(1) }} {{ currentMeta.unitLabel }}
+                    </span>
+                  </div>
+                  <input
+                    v-model.number="simulation.severity"
+                    type="range"
+                    :min="currentMeta.minSeverity"
+                    :max="currentMeta.maxSeverity"
+                    :step="currentMeta.step"
+                    style="width: 100%"
+                    :style="{ accentColor: currentMeta.color }"
+                  />
+                  <div style="display: flex; gap: 6px; margin-top: 6px">
+                    <button type="button" class="speed-pill" style="flex: 1" @click="setSeverityPreset('low')">
+                      {{ t.presetLow }}
+                    </button>
+                    <button type="button" class="speed-pill" style="flex: 1" @click="setSeverityPreset('mid')">
+                      {{ t.presetMid }}
+                    </button>
+                    <button type="button" class="speed-pill" style="flex: 1" @click="setSeverityPreset('max')">
+                      {{ t.presetMax }}
+                    </button>
+                  </div>
+                </div>
+
+                <div v-if="currentMeta.hasDepth">
+                  <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px">
+                    <span style="color: var(--text-muted)">{{ t.depth }}</span>
+                    <span class="mono" style="font-weight: 600">{{ simulation.depthKm }} km</span>
+                  </div>
+                  <input
+                    v-model.number="simulation.depthKm"
+                    type="range"
+                    min="5"
+                    max="300"
+                    step="5"
+                    style="width: 100%"
+                    :style="{ accentColor: currentMeta.color }"
+                  />
+                </div>
+
+                <div style="display: flex; gap: 8px; padding-top: 2px">
+                  <button
+                    type="button"
+                    class="btn-primary"
+                    :style="{ background: currentMeta.color }"
+                    @click="togglePlay"
+                  >
+                    {{ simulation.isPlaying ? '⏸ ' + t.pauseBtn : '▶ ' + t.simulateBtn }}
+                  </button>
+                  <button type="button" class="btn-secondary" :title="t.resetTitle" @click="resetWave">
+                    ↺
+                  </button>
+                </div>
+
+                <div style="display: flex; gap: 6px; align-items: center">
+                  <button
+                    type="button"
+                    class="btn-secondary"
+                    style="flex: 1; font-size: 11.5px"
+                    :style="is3DView ? { borderColor: '#38bdf8', color: '#7dd3fc' } : {}"
+                    @click="toggle3DView"
+                  >
+                    🏢 {{ is3DView ? t.viewGlobal : t.view3D }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-secondary"
+                    style="flex: 1; font-size: 11.5px"
+                    :style="postDisasterMode ? { borderColor: '#ef4444', color: '#fca5a5', background: 'rgba(239,68,68,0.18)' } : {}"
+                    @click="togglePostDisaster"
+                  >
+                    🏚️ {{ postDisasterMode ? t.postState : t.viewDamage }}
+                  </button>
+                </div>
+
+                <div
+                  v-if="isWaterDisaster"
+                  style="font-size: 11px; padding: 6px 8px; border-radius: 8px; background: rgba(14,165,233,0.14); border: 1px solid rgba(56,189,248,0.3); color: #bae6fd"
+                >
+                  🌊 {{ t.terrainWater }} <b>+{{ waterLevelMeters }} m</b>
+                  <span v-if="floodStatus.loading"> · {{ t.terrainCalc }}</span>
+                  <span v-else-if="floodStatus.baseElevM > 0"> ({{ t.terrainBase }} {{ floodStatus.baseElevM }} m)</span>
+                </div>
+              </div>
+
+              <div class="card" style="font-size: 12px">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px">
+                  <span style="font-weight: 600; color: #e2e8f0">{{ t.survivalIn }} {{ selectedCity.name }}</span>
+                  <span
+                    class="mono"
+                    style="font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px"
+                    :style="{ background: survivalStats.alertColor + '25', color: survivalStats.alertColor }"
+                  >
+                    {{ t.risk }} {{ t.alertLevels[survivalStats.alertLevel] || survivalStats.alertLevel }}
+                  </span>
+                </div>
+
+                <!-- Medidor circular SVG -->
+                <div class="survival-gauge">
+                  <svg width="82" height="82" viewBox="0 0 82 82" style="flex-shrink: 0; transform: rotate(-90deg)">
+                    <circle cx="41" cy="41" r="34" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="7" />
+                    <circle
+                      cx="41"
+                      cy="41"
+                      r="34"
+                      fill="none"
+                      :stroke="survivalStats.alertColor"
+                      stroke-width="7"
+                      stroke-linecap="round"
+                      :stroke-dasharray="survivalGaugeDash"
+                      style="transition: stroke-dasharray 0.35s ease, stroke 0.35s ease"
+                    />
+                    <text
+                      x="41"
+                      y="41"
+                      text-anchor="middle"
+                      dominant-baseline="central"
+                      fill="#f8fafc"
+                      font-size="14"
+                      font-weight="700"
+                      class="mono"
+                      style="transform: rotate(90deg); transform-origin: 41px 41px"
+                    >
+                      {{ survivalStats.overallSurvival }}%
+                    </text>
+                  </svg>
+
+                  <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+                    <div>
+                      <div style="font-size: 10.5px; color: var(--text-muted)">{{ t.urbanDensity }}</div>
+                      <select
+                        v-model="urbanProfile"
+                        style="width: 100%; margin-top: 2px; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border-subtle); background: rgba(15,23,42,0.9); color: #f8fafc; font-size: 11px"
+                      >
+                        <option v-for="(p, key) in URBAN_PROFILES" :key="key" :value="key">
+                          {{ t.urban[key] }}
+                        </option>
+                      </select>
+                    </div>
+                    <div>
+                      <div style="font-size: 10.5px; color: var(--text-muted)">{{ t.resilience }}</div>
+                      <select
+                        v-model="resilienceProfile"
+                        style="width: 100%; margin-top: 2px; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border-subtle); background: rgba(15,23,42,0.9); color: #f8fafc; font-size: 11px"
+                      >
+                        <option v-for="(r, key) in RESILIENCE_PROFILES" :key="key" :value="key">
+                          {{ t.resilienceOpts[key] }}
+                        </option>
+                      </select>
+                    </div>
+                    <div style="font-size: 11px; color: var(--text-muted)">
+                      {{ t.exposedPop }} <strong class="mono" style="color: #f8fafc">~{{ survivalStats.exposedPop.toLocaleString('es-ES') }}</strong>
+                    </div>
+                    <div style="display: flex; gap: 8px; font-size: 11px">
+                      <span style="color: #f87171">
+                        ✝ <strong class="mono">{{ survivalStats.estimatedFatalities.toLocaleString('es-ES') }}</strong> {{ t.fatalities }}
+                      </span>
+                      <span style="color: #facc15">
+                        🩹 <strong class="mono">{{ survivalStats.estimatedInjured.toLocaleString('es-ES') }}</strong> {{ t.injured }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Barra segmentada de población -->
+                <div class="survival-bar-track">
+                  <div :style="{ width: survivalStats.safePct + '%', background: '#22c55e', transition: 'width 0.3s' }"></div>
+                  <div :style="{ width: survivalStats.injuredPct + '%', background: '#eab308', transition: 'width 0.3s' }"></div>
+                  <div :style="{ width: survivalStats.criticalPct + '%', background: '#ef4444', transition: 'width 0.3s' }"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-muted); margin-bottom: 10px">
+                  <span>🟢 {{ t.safe }} {{ survivalStats.safePct }}%</span>
+                  <span>🟡 {{ t.atRisk }} {{ survivalStats.injuredPct }}%</span>
+                  <span>🔴 {{ t.critical }} {{ survivalStats.criticalPct }}%</span>
+                </div>
+
+                <!-- Desglose por anillo -->
+                <div style="display: flex; flex-direction: column; gap: 5px; border-top: 1px solid var(--border-subtle); padding-top: 8px">
+                  <div
+                    v-for="(z, zIdx) in survivalStats.zones"
+                    :key="z.name"
+                    style="display: flex; align-items: center; justify-content: space-between; font-size: 11px"
+                  >
+                    <span style="display: flex; align-items: center; gap: 6px">
+                      <span style="width: 8px; height: 8px; border-radius: 50%" :style="{ background: z.color }"></span>
+                      <span>{{ t.zones[zIdx] }} <span style="color: var(--text-muted)">({{ z.radiusKm }} km)</span></span>
+                    </span>
+                    <span class="mono" style="font-weight: 600">{{ z.survival }}% {{ t.survivalUnit }}</span>
+                  </div>
+                </div>
+
+                <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle); font-size: 11px; color: #cbd5e1; line-height: 1.35">
+                  {{ t.disasters[simulation.type].advice }}
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px">
+                  <div style="background: rgba(15,23,42,0.7); padding: 8px; border-radius: 8px">
+                    <div style="font-size: 10.5px; color: var(--text-muted)">{{ t.maxRadius }}</div>
+                    <div class="mono" style="font-size: 14px; font-weight: 700" :style="{ color: currentMeta.accent }">
+                      {{ maxRadiusKm }} km
+                    </div>
+                  </div>
+                  <div style="background: rgba(15,23,42,0.7); padding: 8px; border-radius: 8px">
+                    <div style="font-size: 10.5px; color: var(--text-muted)">{{ t.affectedArea }}</div>
+                    <div class="mono" style="font-size: 14px; font-weight: 700">
+                      {{ affectedAreaKm2 }} km²
+                    </div>
+                  </div>
+                </div>
+                <div style="margin-top: 8px; font-size: 11px; color: var(--text-muted)">
+                  {{ t.scale }} <strong style="color: #f8fafc">{{ intensityText }}</strong>
+                </div>
+                <div
+                  v-if="simulation.sourceDisaster"
+                  style="margin-top: 8px; padding: 6px 8px; border-radius: 8px; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.3); font-size: 11px; color: #bae6fd"
+                >
+                  {{ t.replicating }} <b>{{ simulation.sourceDisaster.name }}</b> ({{ simulation.sourceDisaster.year }})
+                </div>
+              </div>
+
+              <!-- Evaluación Post-Catástrofe -->
+              <div class="card" style="font-size: 12px" :style="postDisasterMode ? { borderColor: 'rgba(239,68,68,0.5)' } : {}">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px">
+                  <span style="font-weight: 600; color: #e2e8f0">{{ t.postEval }}</span>
+                  <span class="mono" style="font-size: 10.5px; color: #94a3b8">{{ postReport.recoveryTime }}</span>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px">
+                  <div style="background: rgba(15,23,42,0.7); padding: 7px; border-radius: 8px">
+                    <div style="font-size: 10px; color: var(--text-muted)">{{ t.collapsedBldgs }}</div>
+                    <div class="mono" style="font-size: 13px; font-weight: 700; color: #ef4444">
+                      ~{{ postReport.collapsedBuildings.toLocaleString('es-ES') }} ({{ postReport.collapsePct }}%)
+                    </div>
+                  </div>
+                  <div style="background: rgba(15,23,42,0.7); padding: 7px; border-radius: 8px">
+                    <div style="font-size: 10px; color: var(--text-muted)">{{ t.damagedBldgs }}</div>
+                    <div class="mono" style="font-size: 13px; font-weight: 700; color: #fb923c">
+                      ~{{ postReport.damagedBuildings.toLocaleString('es-ES') }}
+                    </div>
+                  </div>
+                  <div style="background: rgba(15,23,42,0.7); padding: 7px; border-radius: 8px">
+                    <div style="font-size: 10px; color: var(--text-muted)">{{ t.estFatalities }}</div>
+                    <div class="mono" style="font-size: 13px; font-weight: 700; color: #f87171">
+                      ~{{ survivalStats.estimatedFatalities.toLocaleString('es-ES') }}
+                    </div>
+                  </div>
+                  <div style="background: rgba(15,23,42,0.7); padding: 7px; border-radius: 8px">
+                    <div style="font-size: 10px; color: var(--text-muted)">{{ t.displaced }}</div>
+                    <div class="mono" style="font-size: 13px; font-weight: 700; color: #facc15">
+                      ~{{ postReport.displacedPeople.toLocaleString('es-ES') }}
+                    </div>
+                  </div>
+                </div>
+                <div style="background: rgba(15,23,42,0.7); padding: 7px 9px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center">
+                  <span style="font-size: 11px; color: var(--text-muted)">{{ t.econLoss }}</span>
+                  <span class="mono" style="font-size: 13px; font-weight: 700; color: #f87171">
+                    ${{ postReport.economicLossMillions.toLocaleString('es-ES') }}M USD
+                  </span>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 4px">
+                  <div
+                    v-for="infra in postReport.infrastructure"
+                    :key="infra.name"
+                    style="display: flex; justify-content: space-between; font-size: 11px"
+                  >
+                    <span style="color: var(--text-muted)">{{ t.infra[infra.name] || infra.name }}</span>
+                    <span style="font-weight: 600" :style="{ color: infra.color }">{{ t.infraStatus[infra.text] || infra.text }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 6px">
+                  {{ t.nearestHist }}
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px">
+                  <button
+                    v-for="item in nearestHistorical"
+                    :key="item.disaster.id"
+                    type="button"
+                    class="card"
+                    style="text-align: left; color: var(--text-main); cursor: pointer; font-size: 12px; padding: 8px 10px"
+                    @click="replayAtOrigin(item.disaster)"
+                  >
+                    <div style="display: flex; justify-content: space-between; font-weight: 600">
+                      <span>{{ item.disaster.name }}</span>
+                      <span class="mono" style="font-size: 11px" :style="{ color: DISASTER_META[item.disaster.type].accent }">
+                        {{ item.distanceKm.toLocaleString('es-ES') }} km
+                      </span>
+                    </div>
+                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px">
+                      {{ item.disaster.city }}, {{ item.disaster.country }} ({{ item.disaster.year }}) · {{ item.disaster.magnitudeLabel }}
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 10px; flex-wrap: wrap; font-size: 11.5px">
+                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer">
+                  <input v-model="showHeatmap" type="checkbox" />
+                  {{ t.layerHeat }}
+                </label>
+                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer">
+                  <input v-model="showHistorical" type="checkbox" />
+                  {{ t.layerHist }}
+                </label>
+                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer">
+                  <input v-model="showUsgs" type="checkbox" />
+                  {{ t.layerUsgs }}
+                </label>
+              </div>
+            </div>
+
+            <!-- TAB HISTÓRICO -->
+            <div v-if="tab === 'historical'" style="display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; gap: 6px; flex-wrap: wrap">
+                <button
+                  type="button"
+                  class="preset-btn"
+                  :class="{ active: historyFilter === 'all' }"
+                  @click="historyFilter = 'all'"
+                >
+                  {{ t.allFilter }}
+                </button>
+                <button
+                  v-for="(m, typeKey) in DISASTER_META"
+                  :key="typeKey"
+                  type="button"
+                  class="preset-btn"
+                  :style="historyFilter === typeKey ? { borderColor: m.color, background: m.color + '22', color: '#fff' } : {}"
+                  @click="historyFilter = typeKey"
+                >
+                  {{ t.disasters[typeKey].label }}
+                </button>
+              </div>
+
+              <div v-for="d in filteredHistorical" :key="d.id" class="card" style="font-size: 12px">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+                  <strong style="font-size: 12.5px">{{ d.name }}</strong>
+                  <span
+                    class="mono"
+                    style="font-size: 10.5px; padding: 2px 6px; border-radius: 6px; white-space: nowrap"
+                    :style="{ background: DISASTER_META[d.type].color + '25', color: DISASTER_META[d.type].accent }"
+                  >
+                    {{ d.year }}
+                  </span>
+                </div>
+                <div style="color: var(--text-muted); font-size: 11px; margin-top: 3px">
+                  {{ d.city }}, {{ d.country }} · <b style="color: #e2e8f0">{{ d.magnitudeLabel }}</b>
+                </div>
+                <p style="margin: 6px 0 8px; font-size: 11.5px; color: #cbd5e1; line-height: 1.4">
+                  {{ d.summary }}
+                </p>
+                <div style="display: flex; gap: 6px">
+                  <button type="button" class="btn-secondary" style="flex: 1; padding: 6px 8px; font-size: 11px" @click="replayAtOrigin(d)">
+                    {{ t.goToOrigin }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-primary"
+                    style="padding: 6px 8px; font-size: 11px"
+                    :style="{ background: DISASTER_META[d.type].color }"
+                    @click="simulateHereFromHistorical(d)"
+                  >
+                    {{ t.simulateHere }} {{ selectedCity.name }}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB SISMOS REALES -->
+            <div v-if="tab === 'usgs'" style="display: flex; flex-direction: column; gap: 10px">
+              <div style="font-size: 12px; color: var(--text-muted); line-height: 1.45">
+                {{ t.usgsDesc }} <b>{{ selectedCity.name }}</b>.
+              </div>
+              <button
+                type="button"
+                class="btn-primary"
+                style="background: #38bdf8; flex: none"
+                :disabled="usgsLoading"
+                @click="loadUsgs"
+              >
+                {{ usgsLoading ? t.usgsLoading : `${t.usgsLoadBtn} ${selectedCity.name}` }}
+              </button>
+
+              <div v-if="usgsEvents.length === 0 && !usgsLoading" style="font-size: 12px; color: var(--text-muted); text-align: center; padding: 16px">
+                {{ t.usgsEmpty }}
+              </div>
+
+              <button
+                v-for="ev in usgsEvents"
+                :key="ev.id"
+                type="button"
+                class="card"
+                style="text-align: left; color: var(--text-main); cursor: pointer; font-size: 12px; padding: 9px 11px"
+                @click="selectUsgsEvent(ev)"
+              >
+                <div style="display: flex; justify-content: space-between; font-weight: 600">
+                  <span class="mono" style="color: #fbbf24">{{ (ev.properties.mag || 0).toFixed(1) }} Mw</span>
+                  <span class="mono" style="font-size: 11px; color: var(--text-muted)">
+                    {{ new Date(ev.properties.time).toISOString().slice(0, 10) }}
+                  </span>
+                </div>
+                <div style="font-size: 11.5px; color: #cbd5e1; margin-top: 3px">
+                  {{ ev.properties.place || ev.properties.title }}
+                </div>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- HUD superior derecho -->
+        <div class="hud-top-right">
+          <div class="hud-pill">
+            <span
+              style="width: 10px; height: 10px; border-radius: 50%"
+              :style="{ background: currentMeta.color, boxShadow: '0 0 10px ' + currentMeta.color }"
+            ></span>
+            <div>
+              <div style="font-size: 10.5px; color: var(--text-muted)">{{ t.hudActiveLoc }}</div>
+              <div style="font-size: 12.5px; font-weight: 600">{{ selectedCity.name }}</div>
+            </div>
+          </div>
+
+          <div class="hud-pill">
+            <div>
+              <div style="font-size: 10.5px; color: var(--text-muted)">{{ t.hudFatalities }}</div>
+              <div class="mono" style="font-size: 12.5px; font-weight: 700; color: #f87171">
+                ~{{ survivalStats.estimatedFatalities.toLocaleString('es-ES') }}
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-pill">
+            <div>
+              <div style="font-size: 10.5px; color: var(--text-muted)">{{ t.hudSurvival }}</div>
+              <div class="mono" style="font-size: 12.5px; font-weight: 700" :style="{ color: survivalStats.alertColor }">
+                {{ survivalStats.overallSurvival }}%
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-pill">
+            <div>
+              <div style="font-size: 10.5px; color: var(--text-muted)">{{ t.hudRadius }}</div>
+              <div class="mono" style="font-size: 12.5px; font-weight: 700" :style="{ color: currentMeta.accent }">
+                {{ maxRadiusKm }} km
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="simulation.isPlaying" class="live-alert-banner">
+          <span>⚠️</span>
+          <span>{{ t.alertBanner }} · {{ t.disasters[simulation.type].label.toUpperCase() }} ({{ Number(simulation.severity).toFixed(1) }} {{ currentMeta.unitLabel }})</span>
+        </div>
+
+        <div class="hud-hint">
+          {{ t.hudHint }}
+        </div>
+
+        <!-- Leyenda inferior derecha -->
+        <div class="hud-legend">
+          <div style="font-weight: 600; color: #e2e8f0; margin-bottom: 2px">{{ t.legendTitle }}</div>
+          <div style="display: flex; align-items: center; gap: 8px">
+            <span style="width: 10px; height: 10px; border-radius: 50%; background: #ef4444"></span>
+            <span>{{ t.legendCrit }}</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px">
+            <span style="width: 10px; height: 10px; border-radius: 50%; background: #f97316"></span>
+            <span>{{ t.legendSev }}</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px">
+            <span style="width: 10px; height: 10px; border-radius: 50%; background: #eab308"></span>
+            <span>{{ t.legendMod }}</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px">
+            <span style="width: 10px; height: 10px; border-radius: 50%; background: #38bdf8"></span>
+            <span>{{ t.legendAlert }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.js"></script>
+    <script src="https://unpkg.com/@turf/turf@7/turf.min.js"></script>
+    <script src="https://unpkg.com/three@0.149.0/build/three.min.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="./js/i18n.js"></script>
+    <script src="./js/physics.js"></script>
+    <script src="./js/geocoding.js"></script>
+    <script src="./js/terrainFlood.js"></script>
+    <script src="./js/threeDisasterLayer.js"></script>
+    <script src="./js/app.js"></script>
+  </body>
+</html>

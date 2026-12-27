@@ -3,319 +3,543 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Portafolio y CV de Romel Arango - Desarrollador Fullstack. Experiencia en PHP, Laravel, Vue.js, Node.js, arquitectura web y servidores cloud.">
-    <meta name="author" content="Romel Arango">
-    <title>Romel Arango &bull; Desarrollador Fullstack</title>
-    
-    <!-- Favicon -->
-    <link rel="icon" type="image/jpeg" href="foto.jpg">
+    <meta name="color-scheme" content="light dark">
+    <script>
+        try {
+            const saved = localStorage.getItem("color-scheme");
+            if (saved === "light" || saved === "dark") {
+                document.querySelector('meta[name="color-scheme"]').content = saved;
+            }
+        } catch (_) {}
+    </script>
+
+    <title>Romel Arango &mdash; Full-Stack Web Developer &amp; Server Administrator</title>
+    <meta name="description" content="Portafolio y CV de Romel Carlos Arango Daza. +6 años en desarrollo web Full-Stack (WordPress, WooCommerce, PHP, JavaScript), administración de servidores VPS, Python Data, analítica GA4/Looker Studio y automatizaciones con n8n, Zapier e IA.">
+    <meta name="author" content="Romel Carlos Arango Daza">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="profile">
+    <meta property="og:title" content="Romel Arango &mdash; Full-Stack Web Developer &amp; Server Administrator">
+    <meta property="og:description" content="WordPress, PHP, VPS, Python Data &amp; Automated Workflows (n8n, Zapier, IA). +6 años creando plataformas web estables y sistemas automatizados.">
+    <meta property="og:image" content="romel-arango.jpg">
+
+    <!-- Favicon (Custom Terminal SVG) -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
     <!-- Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    
+
     <!-- Stylesheet -->
     <link rel="stylesheet" href="style.css">
-</head>
-<body class="dark-mode">
-    <!-- Ambient Aurora Mesh Backgrounds -->
-    <div class="bg-ambient" aria-hidden="true">
-        <div class="ambient-orb ambient-orb-1"></div>
-        <div class="ambient-orb ambient-orb-2"></div>
-        <div class="ambient-orb ambient-orb-3"></div>
-    </div>
 
-    <div class="container">
-        <!-- Top Glass Navigation -->
-        <nav class="top-nav" aria-label="Navegación principal">
-            <div class="status-badge">
-                <span class="pulse-dot"></span>
-                <span>Open to Work &bull; Fullstack Dev</span>
-            </div>
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Romel Carlos Arango Daza",
+        "alternateName": "Romel Arango",
+        "jobTitle": "Full-Stack Web Developer & Server Administrator",
+        "email": "mailto:romelyalexa@gmail.com",
+        "image": "romel-arango.jpg",
+        "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Bogotá D.C.",
+            "addressCountry": "CO"
+        },
+        "sameAs": [
+            "https://www.linkedin.com/in/romel-carlos-arango-daza-012765165/",
+            "https://github.com/Romelte"
+        ],
+        "knowsAbout": [
+            "WordPress",
+            "WooCommerce",
+            "PHP",
+            "JavaScript",
+            "Linux VPS",
+            "Python Data Processing",
+            "Looker Studio",
+            "Google Analytics 4",
+            "n8n",
+            "Zapier",
+            "OpenAI / GPT",
+            "APIs REST"
+        ]
+    }
+    </script>
+</head>
+<body>
+    <a href="#main-content" class="skip-link visually-hidden" data-i18n="skipLink">Saltar al contenido principal</a>
+
+    <!-- Interactive Tech Canvas + Telemetry HUD -->
+    <canvas id="tech-bg" class="tech-bg-canvas" aria-hidden="true"></canvas>
+    <div id="hud-telemetry" class="hud-telemetry" aria-hidden="true">
+        <span class="hud-status"><span class="hud-dot"></span>SYS: ONLINE</span>
+        <span id="hud-pulses">PKT: 00</span>
+        <span id="hud-coords">XY: ----:----</span>
+    </div>
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <!-- Sticky Anchor Navigation -->
+    <header class="site-navbar">
+        <div class="navbar-inner">
+            <a href="#inicio" class="brand-link">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                <span class="brand-name">Romel Arango</span>
+            </a>
+
+            <nav class="nav-links" aria-label="Navegación de secciones">
+                <a href="#servicios" class="nav-link" data-i18n="navServices">Servicios</a>
+                <a href="#experiencia" class="nav-link" data-i18n="navExperience">Experiencia</a>
+                <a href="#stack" class="nav-link" data-i18n="navStack">Stack</a>
+                <a href="#educacion" class="nav-link" data-i18n="navEducation">Formación</a>
+                <a href="#proyectos" class="nav-link" data-i18n="navProjects">Proyectos</a>
+                <a href="#contacto" class="nav-link" data-i18n="navContact">Contacto</a>
+            </nav>
 
             <div class="nav-actions">
-                <button id="print-btn" class="btn btn-glass" aria-label="Imprimir o guardar PDF del CV" title="Imprimir / Exportar a PDF">
-                    <i class="fas fa-print"></i>
-                    <span>Imprimir CV</span>
+                <button type="button" id="toggle-lang" class="btn btn-outline btn-sm copy-badge" aria-label="Switch language to English">
+                    <span>EN</span>
                 </button>
-                <button id="toggle-mode" class="btn-icon" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema">
-                    <i class="fas fa-moon" aria-hidden="true"></i>
-                    <i class="fas fa-sun" aria-hidden="true"></i>
+                <button type="button" id="print-btn" class="btn btn-outline btn-sm">
+                    <i class="fas fa-print" aria-hidden="true"></i>
+                    <span data-i18n="printBtn">Imprimir CV</span>
+                </button>
+                <button type="button" id="toggle-mode" class="btn-icon">
+                    <span class="theme-icon-light" aria-hidden="true">
+                        <i class="fas fa-moon"></i>
+                    </span>
+                    <span class="theme-icon-dark" aria-hidden="true">
+                        <i class="fas fa-sun"></i>
+                    </span>
+                    <span class="visually-hidden theme-label-to-dark" data-i18n="toDark">Cambiar a tema oscuro</span>
+                    <span class="visually-hidden theme-label-to-light" data-i18n="toLight">Cambiar a tema claro</span>
                 </button>
             </div>
-        </nav>
+        </div>
+    </header>
 
-        <!-- Hero Bento Card -->
-        <header class="hero-card">
-            <div class="profile-avatar-wrap">
-                <div class="avatar-aurora" aria-hidden="true"></div>
-                <img src="foto.jpg" alt="Romel Arango" class="profile-img" width="160" height="160" loading="eager">
+    <div class="container">
+        <!-- Hero Section -->
+        <section id="inicio" class="hero-card" aria-labelledby="hero-heading">
+            <div class="hero-media">
+                <div class="profile-avatar-wrap">
+                    <img src="romel-arango.jpg" alt="Retrato de Romel Carlos Arango Daza" class="profile-img" width="184" height="184" loading="eager">
+                    <span class="avatar-coord" aria-hidden="true">BOG // FULLSTACK &amp; VPS</span>
+                </div>
             </div>
 
             <div class="hero-info">
-                <div class="hero-badge-wrap">
-                    <span class="hero-role-badge">
-                        <i class="fas fa-sparkles"></i> Desarrollador Fullstack
+                <div class="hero-meta-row">
+                    <span class="meta-chip">
+                        <i class="fas fa-location-dot" aria-hidden="true"></i>
+                        <span data-i18n="heroLocation">Bogotá D.C., Colombia</span>
                     </span>
-                    <span class="hero-location-badge">
-                        <i class="fas fa-location-dot"></i> Colombia
+                    <span class="meta-chip">
+                        <i class="fas fa-clock" aria-hidden="true"></i>
+                        <span data-i18n="heroExp">+6 años de experiencia</span>
                     </span>
                 </div>
 
-                <h1 class="hero-name">Romel Arango</h1>
-                <p class="hero-bio">
-                    Desarrollador Fullstack enfocado en crear experiencias digitales fluidas, escalables y con alto estándar estético. Especialista en arquitecturas Backend robustas, interfaces Frontend interactivas, integración de APIs y despliegue en entornos cloud.
+                <h1 id="hero-heading" class="hero-name">Romel Carlos Arango Daza</h1>
+                <p class="hero-claim" data-i18n="heroClaim">Full-Stack Web Developer &amp; Server Administrator — construyo plataformas web estables y sistemas de datos automatizados.</p>
+
+                <p class="hero-lead" data-i18n="heroLead">
+                    Combino desarrollo web a medida (WordPress, WooCommerce, PHP, JavaScript) y administración de servidores VPS con procesamiento de datos en Python, analítica (GA4, Looker Studio) y automatización de flujos con n8n, Zapier e IA aplicada a CRMs.
                 </p>
 
-                <!-- Action & Social Links -->
                 <div class="hero-contact-row">
-                    <a href="mailto:romelyalexa@gmail.com" class="btn btn-primary" id="btn-email-link">
-                        <i class="fas fa-paper-plane"></i>
-                        <span>Contactar</span>
+                    <a href="mailto:romelyalexa@gmail.com?subject=Oportunidad%20/%20Proyecto%20Full-Stack" class="btn btn-primary" id="btn-email-link">
+                        <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                        <span data-i18n="heroCta">Hablemos de tu proyecto</span>
                     </a>
-                    
-                    <button class="btn btn-glass copy-badge" id="copy-email-btn" data-email="romelyalexa@gmail.com" title="Copiar correo al portapapeles">
-                        <i class="far fa-copy"></i>
+
+                    <button type="button" class="btn btn-outline copy-badge" id="copy-email-btn" data-email="romelyalexa@gmail.com">
+                        <i class="far fa-copy" aria-hidden="true"></i>
                         <span>romelyalexa@gmail.com</span>
                     </button>
 
-                    <a href="https://www.linkedin.com/in/romel-carlos-arango-daza-012765165/" target="_blank" rel="noopener noreferrer" class="btn btn-glass btn-social" title="Perfil de LinkedIn">
-                        <i class="fab fa-linkedin-in"></i>
+                    <a href="https://www.linkedin.com/in/romel-carlos-arango-daza-012765165/" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+                        <i class="fab fa-linkedin-in" aria-hidden="true"></i>
                         <span>LinkedIn</span>
                     </a>
 
-                    <a href="https://github.com/Romelte" target="_blank" rel="noopener noreferrer" class="btn btn-glass btn-social" title="Perfil de GitHub">
-                        <i class="fab fa-github"></i>
+                    <a href="https://github.com/Romelte" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+                        <i class="fab fa-github" aria-hidden="true"></i>
                         <span>GitHub</span>
                     </a>
                 </div>
             </div>
-        </header>
+        </section>
 
-        <!-- Main Bento Grid -->
-        <main class="main-grid">
-            <!-- Left Column: Experiencia Laboral -->
-            <section class="section-block experience-block" aria-labelledby="experience-title">
+        <!-- Main Multi-Section Content -->
+        <main id="main-content" tabindex="-1" class="sections-flow">
+            <!-- Section 01: Cómo aporto valor -->
+            <section id="servicios" class="page-section" aria-labelledby="services-title">
                 <div class="section-header">
-                    <div class="section-icon-box" aria-hidden="true">
-                        <i class="fas fa-briefcase"></i>
-                    </div>
+                    <span class="section-index" aria-hidden="true">01</span>
                     <div>
-                        <h2 id="experience-title" class="section-title">Experiencia Laboral</h2>
-                        <p class="section-subtitle">Trayectoria profesional en desarrollo de software</p>
+                        <h2 id="services-title" class="section-title" data-i18n="servicesTitle">Cómo aporto valor</h2>
+                        <p class="section-subtitle" data-i18n="servicesSubtitle">Desarrollo web, infraestructura VPS, datos y automatización orientados a negocio</p>
                     </div>
                 </div>
 
-                <div class="timeline">
-                    <!-- Icono Virtual (Presente) -->
-                    <article class="timeline-item">
-                        <div class="timeline-marker" aria-hidden="true"></div>
-                        <div class="timeline-content">
-                            <div class="timeline-header">
-                                <h3 class="job-title">Desarrollador Web</h3>
-                                <span class="job-date current">
-                                    <i class="fas fa-circle-dot"></i> 2023 - Presente
-                                </span>
-                            </div>
-                            <p class="company-name">Icono Virtual</p>
-                            <ul class="job-tasks">
-                                <li>Gestión y liderazgo técnico de equipos de desarrollo de software.</li>
-                                <li>Desarrollo integral Backend y Frontend en aplicaciones web de alto rendimiento.</li>
-                                <li>Administración, optimización y aprovisionamiento de infraestructura de servidores (Hostinger, Bananahosting, Inmotion).</li>
-                            </ul>
-                            <div class="job-tags">
-                                <span class="mini-tag">Liderazgo</span>
-                                <span class="mini-tag">Fullstack</span>
-                                <span class="mini-tag">Servidores</span>
-                            </div>
-                        </div>
+                <div class="value-pillars">
+                    <article class="pillar-card">
+                        <div class="pillar-icon" aria-hidden="true"><i class="fas fa-code"></i></div>
+                        <h3 class="pillar-title" data-i18n="pillar1Title">Web, E-commerce &amp; VPS</h3>
+                        <p class="pillar-desc" data-i18n="pillar1Desc">Desarrollo custom en WordPress, WooCommerce, PHP y JavaScript, respaldado por administración de servidores VPS, Git/GitHub y optimización WPO.</p>
                     </article>
-
-                    <!-- DNA Music -->
-                    <article class="timeline-item">
-                        <div class="timeline-marker" aria-hidden="true"></div>
-                        <div class="timeline-content">
-                            <div class="timeline-header">
-                                <h3 class="job-title">Desarrollador Web</h3>
-                                <span class="job-date">Feb 2022 - Ago 2022</span>
-                            </div>
-                            <p class="company-name">DNA Music</p>
-                            <ul class="job-tasks">
-                                <li>Administración, personalización y desarrollo modular para la plataforma Moodle.</li>
-                                <li>Desarrollo de funcionalidades Backend y Frontend centradas en la experiencia del usuario.</li>
-                                <li>Implementación y orquestación de automatizaciones de APIs mediante Zapier y soluciones a medida in-house.</li>
-                            </ul>
-                            <div class="job-tags">
-                                <span class="mini-tag">Moodle</span>
-                                <span class="mini-tag">APIs</span>
-                                <span class="mini-tag">Zapier</span>
-                            </div>
-                        </div>
+                    <article class="pillar-card">
+                        <div class="pillar-icon" aria-hidden="true"><i class="fas fa-robot"></i></div>
+                        <h3 class="pillar-title" data-i18n="pillar2Title">Automatización &amp; IA en CRMs</h3>
+                        <p class="pillar-desc" data-i18n="pillar2Desc">Orquestación de flujos e integraciones avanzadas con n8n (self-hosted), Antigravity, APIs REST, Zapier y modelos OpenAI / GPT conectados a CRM.</p>
                     </article>
-
-                    <!-- Icono Virtual (Primer periodo) -->
-                    <article class="timeline-item">
-                        <div class="timeline-marker" aria-hidden="true"></div>
-                        <div class="timeline-content">
-                            <div class="timeline-header">
-                                <h3 class="job-title">Desarrollador Web</h3>
-                                <span class="job-date">Feb 2020 - Feb 2022</span>
-                            </div>
-                            <p class="company-name">Icono Virtual</p>
-                            <ul class="job-tasks">
-                                <li>Desarrollo Backend y Frontend para plataformas de comercio electrónico y portales interactivos.</li>
-                                <li>Consumo y diseño de servicios RESTful y optimización de bases de datos relacionales.</li>
-                            </ul>
-                            <div class="job-tags">
-                                <span class="mini-tag">PHP / JS</span>
-                                <span class="mini-tag">MySQL</span>
-                            </div>
-                        </div>
+                    <article class="pillar-card">
+                        <div class="pillar-icon" aria-hidden="true"><i class="fas fa-chart-line"></i></div>
+                        <h3 class="pillar-title" data-i18n="pillar3Title">Datos &amp; Analítica Técnica</h3>
+                        <p class="pillar-desc" data-i18n="pillar3Desc">Procesamiento automatizado de datos en Python (Excel/Data), dashboards interactivos en Looker Studio y medición con GA4, Search Console y Google Ads.</p>
                     </article>
                 </div>
             </section>
 
-            <!-- Right Column: Bento Widgets (Stats, Habilidades, Proyecto) -->
-            <div class="side-column">
-                <!-- Bento Widget 1: Stats & Impact -->
-                <div class="bento-stats-grid">
-                    <div class="stat-card">
-                        <span class="stat-number">+4</span>
-                        <span class="stat-label">Años de Exp.</span>
-                    </div>
-                    <div class="stat-card">
-                        <span class="stat-number">Full</span>
-                        <span class="stat-label">Stack Ready</span>
-                    </div>
-                    <div class="stat-card">
-                        <span class="stat-number">Cloud</span>
-                        <span class="stat-label">Servidores</span>
+            <!-- Section 02: Experiencia con Tabs Interactivas -->
+            <section id="experiencia" class="page-section section-block" aria-labelledby="experience-title">
+                <div class="section-header">
+                    <span class="section-index" aria-hidden="true">02</span>
+                    <div>
+                        <h2 id="experience-title" class="section-title" data-i18n="expTitle">Experiencia Laboral</h2>
+                        <p class="section-subtitle" data-i18n="expSubtitle">Selecciona una etapa para ver responsabilidades e impacto</p>
                     </div>
                 </div>
 
-                <!-- Bento Widget 2: Habilidades Técnicas -->
-                <section class="section-block" aria-labelledby="skills-title">
-                    <div class="section-header">
-                        <div class="section-icon-box" aria-hidden="true">
-                            <i class="fas fa-layer-group"></i>
-                        </div>
-                        <div>
-                            <h2 id="skills-title" class="section-title">Habilidades Técnicas</h2>
-                            <p class="section-subtitle">Stack de tecnologías & herramientas</p>
-                        </div>
+                <div class="exp-tabs-wrap">
+                    <div class="exp-tablist" role="tablist" aria-label="Etapas laborales">
+                        <button
+                            type="button"
+                            class="exp-tab"
+                            role="tab"
+                            id="tab-icono-2"
+                            aria-selected="true"
+                            aria-controls="panel-icono-2"
+                            tabindex="0">
+                            <span class="tab-company">Icono Virtual SAS</span>
+                            <span class="tab-period" data-i18n="tab1Period">Jun 2023 &ndash; Presente</span>
+                        </button>
+                        <button
+                            type="button"
+                            class="exp-tab"
+                            role="tab"
+                            id="tab-dna"
+                            aria-selected="false"
+                            aria-controls="panel-dna"
+                            tabindex="-1">
+                            <span class="tab-company">DNA MUSIC</span>
+                            <span class="tab-period" data-i18n="tab2Period">Feb &ndash; Ago 2022</span>
+                        </button>
+                        <button
+                            type="button"
+                            class="exp-tab"
+                            role="tab"
+                            id="tab-icono-1"
+                            aria-selected="false"
+                            aria-controls="panel-icono-1"
+                            tabindex="-1">
+                            <span class="tab-company">Icono Virtual SAS</span>
+                            <span class="tab-period" data-i18n="tab3Period">Feb 2020 &ndash; Feb 2022</span>
+                        </button>
                     </div>
 
-                    <div class="skills-container">
-                        <!-- Frontend -->
-                        <div class="skill-group">
-                            <h3 class="skill-category-title">
-                                <i class="fas fa-code"></i> Frontend
-                            </h3>
-                            <div class="skill-tags">
-                                <span class="skill-tag"><i class="fab fa-html5"></i> HTML5</span>
-                                <span class="skill-tag"><i class="fab fa-css3-alt"></i> CSS3</span>
-                                <span class="skill-tag"><i class="fab fa-js"></i> JavaScript</span>
-                                <span class="skill-tag"><i class="fab fa-vuejs"></i> Vue.js</span>
+                    <div class="exp-panels">
+                        <!-- Panel 1: Icono Virtual SAS (Presente) -->
+                        <article
+                            class="exp-panel"
+                            role="tabpanel"
+                            id="panel-icono-2"
+                            aria-labelledby="tab-icono-2"
+                            tabindex="0">
+                            <div class="timeline-header">
+                                <div>
+                                    <h3 class="job-title" data-i18n="job1Title">Desarrollador Web</h3>
+                                    <p class="company-name">Icono Virtual SAS &bull; Colombia</p>
+                                </div>
+                                <span class="job-date current">
+                                    <span class="status-dot-sm" aria-hidden="true"></span>
+                                    <span data-i18n="job1Date">Jun 2023 – Presente (3 años 7 meses)</span>
+                                </span>
                             </div>
-                        </div>
+                            <ul class="job-tasks">
+                                <li data-i18n="job1Task1">Desarrollo y mantenimiento de sitios web y plataformas digitales con WordPress, WooCommerce y tecnologías web a medida.</li>
+                                <li data-i18n="job1Task2">Automatización de procesos de marketing y ventas, e integración y gestión de CRM para optimizar el seguimiento de clientes.</li>
+                                <li data-i18n="job1Task3">Gestión y optimización de campañas en Google Ads junto con implementación de analítica y medición de resultados digitales.</li>
+                            </ul>
+                            <div class="job-tags">
+                                <span class="mini-tag">WordPress &amp; WooCommerce</span>
+                                <span class="mini-tag" data-i18n="job1Tag2">CRM &amp; Automatización</span>
+                                <span class="mini-tag" data-i18n="job1Tag3">Google Ads &amp; Analítica</span>
+                            </div>
+                        </article>
 
-                        <!-- Backend & Bases de Datos -->
-                        <div class="skill-group">
-                            <h3 class="skill-category-title">
-                                <i class="fas fa-server"></i> Backend & Bases de Datos
-                            </h3>
-                            <div class="skill-tags">
-                                <span class="skill-tag"><i class="fab fa-php"></i> PHP</span>
-                                <span class="skill-tag"><i class="fab fa-laravel"></i> Laravel</span>
-                                <span class="skill-tag"><i class="fab fa-node-js"></i> Node.js</span>
-                                <span class="skill-tag"><i class="fas fa-database"></i> MySQL</span>
+                        <!-- Panel 2: DNA MUSIC -->
+                        <article
+                            class="exp-panel"
+                            role="tabpanel"
+                            id="panel-dna"
+                            aria-labelledby="tab-dna"
+                            tabindex="0"
+                            hidden>
+                            <div class="timeline-header">
+                                <div>
+                                    <h3 class="job-title">Web &amp; Automation Specialist</h3>
+                                    <p class="company-name">DNA MUSIC &bull; Colombia</p>
+                                </div>
+                                <span class="job-date" data-i18n="job2Date">Feb 2022 – Ago 2022 (7 meses)</span>
                             </div>
-                        </div>
+                            <ul class="job-tasks">
+                                <li data-i18n="job2Task1">Administración y optimización de sitio web y plataforma e-commerce.</li>
+                                <li data-i18n="job2Task2">Desarrollo de automatizaciones mediante APIs y herramientas como Zapier para optimizar procesos comerciales.</li>
+                                <li data-i18n="job2Task3">Implementación de estrategias digitales enfocadas en generación de leads, ventas y analítica de comportamiento.</li>
+                            </ul>
+                            <div class="job-tags">
+                                <span class="mini-tag">E-commerce</span>
+                                <span class="mini-tag">APIs &amp; Zapier</span>
+                                <span class="mini-tag" data-i18n="job2Tag3">Analítica &amp; Leads</span>
+                            </div>
+                        </article>
 
-                        <!-- DevOps, Servidores & Herramientas -->
-                        <div class="skill-group">
-                            <h3 class="skill-category-title">
-                                <i class="fas fa-terminal"></i> DevOps & Servidores
-                            </h3>
-                            <div class="skill-tags">
-                                <span class="skill-tag"><i class="fab fa-git-alt"></i> Git</span>
-                                <span class="skill-tag"><i class="fab fa-github"></i> GitHub</span>
-                                <span class="skill-tag"><i class="fab fa-linux"></i> Linux</span>
-                                <span class="skill-tag"><i class="fas fa-network-wired"></i> Servidores Cloud</span>
-                                <span class="skill-tag"><i class="fas fa-bolt"></i> Zapier & APIs</span>
+                        <!-- Panel 3: Icono Virtual SAS (2020 - 2022) -->
+                        <article
+                            class="exp-panel"
+                            role="tabpanel"
+                            id="panel-icono-1"
+                            aria-labelledby="tab-icono-1"
+                            tabindex="0"
+                            hidden>
+                            <div class="timeline-header">
+                                <div>
+                                    <h3 class="job-title" data-i18n="job3Title">Desarrollador Web</h3>
+                                    <p class="company-name">Icono Virtual SAS &bull; Colombia</p>
+                                </div>
+                                <span class="job-date" data-i18n="job3Date">Feb 2020 – Feb 2022 (2 años 1 mes)</span>
                             </div>
-                        </div>
+                            <ul class="job-tasks">
+                                <li data-i18n="job3Task1">Desarrollo y administración de sitios web en WordPress e implementación de tiendas e-commerce con WooCommerce.</li>
+                                <li data-i18n="job3Task2">Optimización de SEO técnico, estructura web, velocidad de carga (WPO) y experiencia de usuario.</li>
+                                <li data-i18n="job3Task3">Integración de herramientas de analítica digital y soporte técnico continuo.</li>
+                            </ul>
+                            <div class="job-tags">
+                                <span class="mini-tag">WordPress / WooCommerce</span>
+                                <span class="mini-tag" data-i18n="job3Tag2">SEO Técnico &amp; WPO</span>
+                                <span class="mini-tag" data-i18n="job3Tag3">Soporte Continuo</span>
+                            </div>
+                        </article>
                     </div>
-                </section>
+                </div>
+            </section>
 
-                <!-- Bento Widget 3: Proyecto Destacado -->
-                <section class="section-block project-block" aria-labelledby="projects-title">
-                    <div class="section-header">
-                        <div class="section-icon-box" aria-hidden="true">
-                            <i class="fas fa-gamepad"></i>
-                        </div>
-                        <div>
-                            <h2 id="projects-title" class="section-title">Proyecto Destacado</h2>
-                            <p class="section-subtitle">Producción & Lógica de Software</p>
-                        </div>
+            <!-- Section 03: Stack Técnico -->
+            <section id="stack" class="page-section section-block" aria-labelledby="skills-title">
+                <div class="section-header">
+                    <span class="section-index" aria-hidden="true">03</span>
+                    <div>
+                        <h2 id="skills-title" class="section-title" data-i18n="stackTitle">Stack Técnico &amp; Áreas de Dominio</h2>
+                        <p class="section-subtitle" data-i18n="stackSubtitle">Tecnologías aplicadas en desarrollo web, servidores, datos e IA</p>
+                    </div>
+                </div>
+
+                <div class="skills-grid skills-grid-4">
+                    <div class="skill-group">
+                        <h3 class="skill-category-title" data-i18n="stackCat1">Web &amp; E-commerce</h3>
+                        <ul class="skill-tags">
+                            <li class="skill-tag"><i class="fab fa-wordpress" aria-hidden="true"></i> WordPress</li>
+                            <li class="skill-tag"><i class="fas fa-cart-shopping" aria-hidden="true"></i> WooCommerce</li>
+                            <li class="skill-tag"><i class="fab fa-php" aria-hidden="true"></i> PHP</li>
+                            <li class="skill-tag"><i class="fab fa-js" aria-hidden="true"></i> JavaScript</li>
+                            <li class="skill-tag"><i class="fas fa-gauge-high" aria-hidden="true"></i> SEO &amp; WPO</li>
+                        </ul>
                     </div>
 
-                    <article class="project-card">
-                        <div class="project-header-row">
-                            <span class="project-badge">
-                                <i class="fas fa-cube"></i> Videojuego Web
-                            </span>
-                        </div>
+                    <div class="skill-group">
+                        <h3 class="skill-category-title" data-i18n="stackCat2">Servidores &amp; DevOps</h3>
+                        <ul class="skill-tags">
+                            <li class="skill-tag"><i class="fas fa-server" aria-hidden="true"></i> <span data-i18n="skillVps">Servidores VPS</span></li>
+                            <li class="skill-tag"><i class="fab fa-linux" aria-hidden="true"></i> Linux</li>
+                            <li class="skill-tag"><i class="fas fa-cloud" aria-hidden="true"></i> Hosting Cloud</li>
+                            <li class="skill-tag"><i class="fab fa-git-alt" aria-hidden="true"></i> Git / GitHub</li>
+                        </ul>
+                    </div>
 
-                        <h3 class="project-title">Juego Niños del Viento</h3>
-                        <p class="project-desc">
-                            Desarrollo Backend completo, arquitectura de datos y lógica interactiva de videojuegos educativos web.
+                    <div class="skill-group">
+                        <h3 class="skill-category-title" data-i18n="stackCat3">Datos &amp; Analítica</h3>
+                        <ul class="skill-tags">
+                            <li class="skill-tag"><i class="fab fa-python" aria-hidden="true"></i> Python (Data/Excel)</li>
+                            <li class="skill-tag"><i class="fas fa-chart-pie" aria-hidden="true"></i> Looker Studio</li>
+                            <li class="skill-tag"><i class="fas fa-chart-simple" aria-hidden="true"></i> Google Analytics 4</li>
+                            <li class="skill-tag"><i class="fas fa-magnifying-glass-chart" aria-hidden="true"></i> Search Console</li>
+                        </ul>
+                    </div>
+
+                    <div class="skill-group">
+                        <h3 class="skill-category-title" data-i18n="stackCat4">Automatización &amp; IA</h3>
+                        <ul class="skill-tags">
+                            <li class="skill-tag"><i class="fas fa-diagram-project" aria-hidden="true"></i> n8n (self-hosted)</li>
+                            <li class="skill-tag"><i class="fas fa-bolt" aria-hidden="true"></i> Zapier &amp; APIs REST</li>
+                            <li class="skill-tag"><i class="fas fa-brain" aria-hidden="true"></i> OpenAI / GPT</li>
+                            <li class="skill-tag"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Antigravity &amp; CRM</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 04: Educación & Certificaciones -->
+            <section id="educacion" class="page-section section-block" aria-labelledby="edu-title">
+                <div class="section-header">
+                    <span class="section-index" aria-hidden="true">04</span>
+                    <div>
+                        <h2 id="edu-title" class="section-title" data-i18n="eduTitle">Formación &amp; Certificaciones</h2>
+                        <p class="section-subtitle" data-i18n="eduSubtitle">Respaldo académico, infraestructura Linux y seguridad informática</p>
+                    </div>
+                </div>
+
+                <div class="edu-layout">
+                    <div class="edu-list">
+                        <article class="edu-item">
+                            <div class="edu-meta">
+                                <h3 class="edu-degree" data-i18n="edu1Title">Tecnólogo en Gestión de Sistemas</h3>
+                                <span class="edu-date" data-i18n="edu1Date">Jun. 2027</span>
+                            </div>
+                            <p class="edu-school">Fundación de Educación Superior San José</p>
+                        </article>
+                        <article class="edu-item">
+                            <div class="edu-meta">
+                                <h3 class="edu-degree" data-i18n="edu2Title">Técnico en Mantenimiento y Ensamble de Computadoras</h3>
+                                <span class="edu-date" data-i18n="edu2Date">Dic. 2022</span>
+                            </div>
+                            <p class="edu-school">CETECOS</p>
+                        </article>
+                        <article class="edu-item">
+                            <div class="edu-meta">
+                                <h3 class="edu-degree" data-i18n="edu3Title">Diplomado en Marketing y Análisis Político</h3>
+                                <span class="edu-date">2021</span>
+                            </div>
+                            <p class="edu-school">Universidad Sergio Arboleda</p>
+                        </article>
+                        <article class="edu-item">
+                            <div class="edu-meta">
+                                <h3 class="edu-degree" data-i18n="edu4Title">Diplomado en Diseño Digital</h3>
+                                <span class="edu-date">2020</span>
+                            </div>
+                            <p class="edu-school">Politécnico Superior de Colombia</p>
+                        </article>
+                    </div>
+
+                    <aside class="cert-box" aria-label="Certificaciones">
+                        <h3 class="skill-category-title" data-i18n="certHeading">Certificaciones</h3>
+                        <ul class="cert-list">
+                            <li class="cert-item">
+                                <i class="fas fa-shield-halved" aria-hidden="true"></i>
+                                <div>
+                                    <strong data-i18n="cert1Title">Administración de Servidores Linux</strong>
+                                    <span data-i18n="cert1Desc">Infraestructura y gestión de entornos productivos</span>
+                                </div>
+                            </li>
+                            <li class="cert-item">
+                                <i class="fas fa-user-secret" aria-hidden="true"></i>
+                                <div>
+                                    <strong>DragonJARCON 2020</strong>
+                                    <span data-i18n="cert2Desc">Asistencia al evento de seguridad informática</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </aside>
+                </div>
+            </section>
+
+            <!-- Section 05: Proyectos -->
+            <section id="proyectos" class="page-section section-block" aria-labelledby="projects-title">
+                <div class="section-header">
+                    <span class="section-index" aria-hidden="true">05</span>
+                    <div>
+                        <h2 id="projects-title" class="section-title" data-i18n="projTitle">Proyectos Destacados</h2>
+                        <p class="section-subtitle" data-i18n="projSubtitle">Sistemas en producción y lógica de software</p>
+                    </div>
+                </div>
+
+                <article class="project-showcase">
+                    <div class="project-showcase-body">
+                        <span class="project-badge">
+                            <i class="fas fa-earth-americas" aria-hidden="true"></i>
+                            <span data-i18n="projBadge">Simulación Geoespacial 3D en Vivo</span>
+                        </span>
+                        <h3 class="project-title" data-i18n="projName">Simulador Global de Catástrofes &amp; Física 3D</h3>
+                        <p class="project-desc" data-i18n="projDesc">
+                            Plataforma interactiva de simulación geoespacial en tiempo real sobre mapas 3D del mundo. Modela terremotos, tsunamis, huracanes, erupciones volcánicas e inundaciones sobre terreno real usando cálculo físico de impacto, geocodificación global, registros históricos y renderizado 3D WebGL directamente en el navegador (ES/EN).
                         </p>
-                        
-                        <div class="project-stack">
-                            <span class="tech-pill">PHP</span>
-                            <span class="tech-pill">Backend Architecture</span>
-                            <span class="tech-pill">Game Logic</span>
-                            <span class="tech-pill">MySQL</span>
-                        </div>
-
-                        <a href="https://losninosdelviento.com/juegos/index.php" target="_blank" rel="noopener noreferrer" class="project-link-btn" id="btn-project-link">
-                            <span>Jugar / Probar en Vivo</span>
-                            <i class="fas fa-arrow-up-right-from-square"></i>
+                        <ul class="project-stack" aria-label="Tecnologías usadas">
+                            <li class="tech-pill">Vue 3</li>
+                            <li class="tech-pill">Three.js (WebGL)</li>
+                            <li class="tech-pill">MapLibre GL</li>
+                            <li class="tech-pill">Turf.js</li>
+                            <li class="tech-pill">Physics &amp; Terrain Engine</li>
+                            <li class="tech-pill">i18n ES/EN</li>
+                        </ul>
+                    </div>
+                    <div class="project-showcase-action">
+                        <a href="./simulador/" target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="btn-project-link">
+                            <span data-i18n="projCta">Abrir Simulador en Vivo</span>
+                            <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
                         </a>
-                    </article>
-                </section>
-            </div>
+                    </div>
+                </article>
+            </section>
+
+            <!-- Section 06: Contacto / CTA Final -->
+            <section id="contacto" class="cta-banner" aria-labelledby="cta-heading">
+                <div class="cta-banner-copy">
+                    <h2 id="cta-heading" class="cta-banner-title" data-i18n="ctaTitle">¿Necesitas un Full-Stack Developer o especialista en Automatización &amp; VPS?</h2>
+                    <p class="cta-banner-desc" data-i18n="ctaDesc">Disponible para integrarme a tu equipo o construir plataformas web rápidas, integraciones con n8n/IA y sistemas de analítica listos para escalar.</p>
+                </div>
+                <div class="cta-banner-actions">
+                    <a href="mailto:romelyalexa@gmail.com?subject=Oportunidad%20/%20Proyecto%20Full-Stack" class="btn btn-primary">
+                        <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                        <span data-i18n="ctaPrimary">Enviar mensaje</span>
+                    </a>
+                    <a href="https://www.linkedin.com/in/romel-carlos-arango-daza-012765165/" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+                        <i class="fab fa-linkedin-in" aria-hidden="true"></i>
+                        <span data-i18n="ctaSecondary">Conectar en LinkedIn</span>
+                    </a>
+                </div>
+            </section>
         </main>
 
-        <!-- Aesthetic Footer -->
-        <footer>
+        <!-- Footer -->
+        <footer class="site-footer">
+            <p class="footer-text">
+                <strong>Romel Carlos Arango Daza</strong> &bull; Full-Stack Web Developer &amp; Server Administrator &bull; Bogotá D.C.
+            </p>
             <div class="footer-links">
-                <a href="https://www.linkedin.com/in/romel-carlos-arango-daza-012765165/" target="_blank" rel="noopener noreferrer" class="footer-link" aria-label="LinkedIn de Romel Arango" title="LinkedIn">
-                    <i class="fab fa-linkedin-in"></i>
+                <a href="https://www.linkedin.com/in/romel-carlos-arango-daza-012765165/" target="_blank" rel="noopener noreferrer" class="footer-link" aria-label="LinkedIn de Romel Arango">
+                    <i class="fab fa-linkedin-in" aria-hidden="true"></i>
                 </a>
-                <a href="https://github.com/Romelte" target="_blank" rel="noopener noreferrer" class="footer-link" aria-label="GitHub de Romel Arango" title="GitHub">
-                    <i class="fab fa-github"></i>
+                <a href="https://github.com/Romelte" target="_blank" rel="noopener noreferrer" class="footer-link" aria-label="GitHub de Romel Arango">
+                    <i class="fab fa-github" aria-hidden="true"></i>
                 </a>
-                <a href="mailto:romelyalexa@gmail.com" class="footer-link" aria-label="Email de Romel Arango" title="Email">
-                    <i class="fas fa-envelope"></i>
+                <a href="mailto:romelyalexa@gmail.com" class="footer-link" aria-label="Enviar correo a Romel Arango">
+                    <i class="fas fa-envelope" aria-hidden="true"></i>
                 </a>
             </div>
-            <p class="footer-text">
-                Diseñado con <span class="heart-icon">✦</span> por <strong>Romel Arango</strong> &bull; Fullstack Developer
-            </p>
         </footer>
     </div>
 
-    <!-- Toast Notification for Copy Action -->
-    <div id="toast" class="toast" role="status" aria-live="polite">
-        <i class="fas fa-check-circle" style="color: #34d399;"></i>
-        <span>¡Correo copiado al portapapeles!</span>
+    <!-- Accessible Live Toast Notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+        <i class="fas fa-check-circle" aria-hidden="true"></i>
+        <span data-i18n="toastCopied">Correo copiado al portapapeles</span>
     </div>
 
-    <!-- Main Logic Script -->
     <script src="script.js"></script>
 </body>
 </html>
